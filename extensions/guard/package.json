@@ -1,17 +1,19 @@
 {
   "name": "@yann-perrin/guard",
-  "version": "0.1.1",
+  "version": "0.1.2",
   "description": "Security rules for Pi agent",
   "license": "MIT",
-  "keywords": [
-    "pi-package"
-  ],
-  "pi": {
-    "extensions": [
-      "./guard.ts"
-    ]
+  "author": "Yann Perrin",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/Le-Yann/pi-tools.git",
+    "directory": "extensions/guard"
   },
-  "peerDependencies": {
-    "@earendil-works/pi-coding-agent": "*"
-  }
+  "homepage": "https://github.com/Le-Yann/pi-tools/tree/master/extensions/guard#readme",
+  "bugs": {
+    "url": "https://github.com/Le-Yann/pi-tools/issues"
+  },
+  "keywords": ["pi-package"],
+  "pi": { "extensions": ["./guard.ts"] },
+  "peerDependencies": { "@earendil-works/pi-coding-agent": "*" }
 }
