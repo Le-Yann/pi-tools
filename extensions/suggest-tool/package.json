@@ -1,6 +1,6 @@
 {
   "name": "@yann-perrin/suggest-tool",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "description": "Append a suggestion as a single line to the suggestions file",
   "license": "MIT",
   "author": "Yann Perrin",
