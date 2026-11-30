@@ -1,0 +1,28 @@
+{
+  "name": "@yann-perrin/suggest-tool",
+  "version": "0.1.0",
+  "description": "Append a suggestion as a single line to the suggestions file",
+  "license": "MIT",
+  "author": "Yann Perrin",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/Le-Yann/pi-tools.git",
+    "directory": "extensions/suggest-tool"
+  },
+  "homepage": "https://github.com/Le-Yann/pi-tools/tree/master/extensions/suggest-tool#readme",
+  "bugs": {
+    "url": "https://github.com/Le-Yann/pi-tools/issues"
+  },
+  "keywords": [
+    "pi-package"
+  ],
+  "pi": {
+    "extensions": [
+      "./suggest-tool.ts"
+    ]
+  },
+  "peerDependencies": {
+    "@earendil-works/pi-coding-agent": "*",
+    "typebox": "*"
+  }
+}
