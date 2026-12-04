@@ -13,7 +13,10 @@ export default function (pi: ExtensionAPI) {
         return path.join(home, ".pi", "guard_rules.json");
     };
 
-    const getLocalPath = (cwd: string) => path.join(cwd, ".pi", "guard_rules.json");
+    const getLocalPath = (cwd: string) => {
+        if (process.env.GUARD_RULES) return path.resolve(cwd, process.env.GUARD_RULES);
+        return path.join(cwd, ".pi", "guard_rules.json");
+    };
 
     const loadRules = (filePath: string): GuardRules => {
         if (!fs.existsSync(filePath)) return { whitelist: [], blacklist: [] };
@@ -35,10 +38,25 @@ export default function (pi: ExtensionAPI) {
         return new RegExp(regexStr).test(text);
     };
 
-    const checkAccess = (rules: GuardRules, key: string): "allow" | "block" | "none" => {
-        if (rules.whitelist.some(p => matchRule(p, key))) return "allow";
-        if (rules.blacklist.some(p => matchRule(p, key))) return "block";
-        return "none";
+    // Plus une règle contient peu de '*', plus elle est précise.
+    const specificity = (pattern: string): number => (pattern.match(/\*/g) || []).length;
+
+    // La règle la plus précise gagne ; à égalité, premier trouvé (local avant global, blacklist avant whitelist).
+    const decide = (ruleFiles: GuardRules[], key: string): "allow" | "block" | "none" => {
+        let decision: "allow" | "block" | "none" = "none";
+        let bestSpec = Infinity;
+        for (const rules of ruleFiles) {
+            const check = (patterns: string[], action: "allow" | "block") => {
+                for (const p of patterns) {
+                    if (!matchRule(p, key)) continue;
+                    const spec = specificity(p);
+                    if (spec < bestSpec) { decision = action; bestSpec = spec; }
+                }
+            };
+            check(rules.blacklist, "block");
+            check(rules.whitelist, "allow");
+        }
+        return decision;
     };
 
     pi.on("tool_call", async (event, ctx) => {
@@ -63,8 +81,7 @@ export default function (pi: ExtensionAPI) {
         const localRules = loadRules(localPath);
         const globalRules = loadRules(globalPath);
 
-        let decision = checkAccess(localRules, ruleKey);
-        if (decision === "none") decision = checkAccess(globalRules, ruleKey);
+        const decision = decide([localRules, globalRules], ruleKey);
 
         if (decision === "allow") return;
         if (decision === "block") return { block: true, reason: "Action blocked by your security rules." };
