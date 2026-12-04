@@ -7,7 +7,7 @@
 - **Tool Interception**: Automatically monitors `bash`, `edit`, and `write` tool calls.
 - **Dual-Layer Security**:
     - **Global Rules**: Apply to all projects (stored in `~/.pi/guard_rules.json`).
-    - **Project-Local Rules**: Apply only to the current project (stored in `.pi/guard_rules.json`).
+    - **Project-Local Rules**: Apply only to the current project (stored in `.pi/guard_rules.json` by default, or at a custom location set via the `GUARD_RULES` environment variable).
 - **Interactive Approval**: When an unlisted action is requested, Pi will prompt you to:
     - Allow once.
     - Block once (with an optional reason).
@@ -27,13 +27,14 @@ Guard creates a "rule key" for every intercepted tool call using the format:
 
 ### Security Policy Logic
 
-Guard follows a strict hierarchy to resolve rules and conflicts:
+Guard resolves rules by comparing how **specific** each matching rule is, and how **safe** it is:
 
-1.  **Precedence of Scope**: **Local rules take precedence over Global rules.** If a rule is found in your project's `.pi/guard_rules.json`, the global configuration is not consulted.
-2.  **Precedence of Action**: Within a single configuration level (Local or Global), **Whitelist rules take precedence over Blacklist rules.** If an action matches both a whitelist pattern and a blacklist pattern, it will be **allowed**.
+1.  **Precedence of Specificity**: The most specific rule wins. A rule with fewer `*` wildcards is more specific, so a precise rule (e.g. `bash:git push`) takes precedence over a general one (e.g. `bash:*`).
+2.  **Precedence of Scope**: At equal specificity, **Local rules take precedence over Global rules.**
+3.  **Precedence of Action**: At equal scope, **Blacklist rules take precedence over Whitelist rules.** A blocked action stays blocked unless a more specific rule explicitly allows it.
 
 In summary, the decision process is:
-`Check Local Whitelist` -> `Check Local Blacklist` -> `Check Global Whitelist` -> `Check Global Blacklist` -> `Prompt for Approval`.
+`Check Local Blacklist` -> `Check Local Whitelist` -> `Check Global Blacklist` -> `Check Global Whitelist` -> `Prompt for Approval`.
 
 ### Example Rules
 
@@ -43,6 +44,22 @@ In summary, the decision process is:
 | `bash` | `rm -rf /tmp/test` | `bash:rm -rf /tmp/test*`          | Matches any `rm` in `/tmp/test`     |
 | `write`| `/etc/hosts`       | `write:/etc/hosts`                | Protects a specific file            |
 | `edit` | `src/main.ts`      | `edit:src/main.ts`                | Whitelists editing a specific file  |
+
+### Custom Rules Location
+
+Set the `GUARD_RULES` environment variable to change where project-local rules are stored. Relative paths are resolved against the project directory:
+
+```bash
+GUARD_RULES=my-rules.json pi          # relative path, resolved against the project directory
+GUARD_RULES=~/.pi/work_rules.json pi  # absolute path
+```
+
+This also makes it easy to run two Pi instances in the same project with different rules — for example, one instance that writes code but cannot touch the tests, and another that runs tests but cannot touch the source code:
+
+```bash
+GUARD_RULES=.pi/coder_rules.json pi   # instance 1: no write access to tests
+GUARD_RULES=.pi/tester_rules.json pi  # instance 2: no write access to source code
+```
 
 ## Installation
 
