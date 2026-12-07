@@ -87,7 +87,7 @@ export default function (pi: ExtensionAPI) {
         if (decision === "block") return { block: true, reason: "Action blocked by your security rules." };
 
         const choices = ["Allow Once", "Block Once", "Whitelist (Local)", "Blacklist (Local)"];
-        const res = await ctx.ui.select(`Security: ${toolName}`, choices, { title: `The agent wants to: ${actionValue}` });
+        const res = await ctx.ui.select(`Security: ${toolName} → ${sanitizedActionValue}`, choices, { title: `The agent wants to: ${sanitizedActionValue}` });
 
         if (res?.includes("(Local)")) {
             const isWhite = res.includes("Whitelist");

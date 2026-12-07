@@ -92,7 +92,7 @@ After installation, restart Pi or run `/reload`.
 When the agent attempts a protected action that isn't in your whitelist/blacklist, you will see a prompt:
 
 ```text
-Security: bash
+Security: bash → rm -rf /important/dir
 The agent wants to: rm -rf /important/dir
 ?
 > Allow Once
