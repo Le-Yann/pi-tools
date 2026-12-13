@@ -5,6 +5,12 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [0.3.0] - 2026-12-13
+
+### Added
+
+- Non-interactive mode support (print mode `pi -p` and JSON mode): tool calls not covered by rules are now handled by a default action instead of an approval prompt that cannot be displayed. The default action is controlled by the `GUARD_DEFAULT_ACTION` environment variable (`block` by default, or `allow`).
+
 ## [0.2.1] - 2026-12-07
 
 ### Changed
@@ -27,3 +33,4 @@ This changelog started at 0.2.0; changes in earlier versions were not tracked.
 
 [0.2.0]: https://github.com/Le-Yann/pi-tools/releases/tag/v0.2.0
 [0.2.1]: https://github.com/Le-Yann/pi-tools/releases/tag/v0.2.1
+[0.3.0]: https://github.com/Le-Yann/pi-tools/releases/tag/v0.3.0
