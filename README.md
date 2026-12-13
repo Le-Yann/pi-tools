@@ -14,6 +14,7 @@
     - Whitelist locally.
     - Blacklist locally (with an optional reason).
 - **Wildcard Support**: Use `*` in your rules to match patterns (e.g., `bash:rm -rf *`).
+- **Non-Interactive Mode**: In print mode (`pi -p`) and JSON mode, no prompt can be shown; tool calls not covered by rules are handled by a default action controlled via the `GUARD_DEFAULT_ACTION` environment variable (`block` by default, or `allow`).
 - **Rule Management**: Use the built-in `/guard` command to edit, delete, or move rules between local and global scopes.
 
 ## How it Works
@@ -34,7 +35,7 @@ Guard resolves rules by comparing how **specific** each matching rule is, and ho
 3.  **Precedence of Action**: At equal scope, **Blacklist rules take precedence over Whitelist rules.** A blocked action stays blocked unless a more specific rule explicitly allows it.
 
 In summary, the decision process is:
-`Check Local Blacklist` -> `Check Local Whitelist` -> `Check Global Blacklist` -> `Check Global Whitelist` -> `Prompt for Approval`.
+`Check Local Blacklist` -> `Check Local Whitelist` -> `Check Global Blacklist` -> `Check Global Whitelist` -> `Prompt for Approval` (interactive) or `GUARD_DEFAULT_ACTION` (non-interactive).
 
 ### Example Rules
 
@@ -60,6 +61,20 @@ This also makes it easy to run two Pi instances in the same project with differe
 GUARD_RULES=.pi/coder_rules.json pi   # instance 1: no write access to tests
 GUARD_RULES=.pi/tester_rules.json pi  # instance 2: no write access to source code
 ```
+
+### Non-Interactive Default Action
+
+In non-interactive modes (print mode `pi -p`, JSON mode), Guard cannot display an approval prompt. Tool calls not covered by rules are then handled by the `GUARD_DEFAULT_ACTION` environment variable:
+
+- `block` (default): the call is blocked, as if it were blacklisted.
+- `allow`: the call is allowed.
+
+```bash
+pi -p "..."                            # uncovered calls are blocked (default)
+GUARD_DEFAULT_ACTION=allow pi -p "..."   # uncovered calls are allowed
+```
+
+Rules always take precedence: whitelisted calls are allowed and blacklisted calls are blocked, regardless of this variable. The variable has no effect in interactive mode, where the approval prompt is always shown for uncovered calls.
 
 ## Installation
 

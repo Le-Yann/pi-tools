@@ -86,6 +86,13 @@ export default function (pi: ExtensionAPI) {
         if (decision === "allow") return;
         if (decision === "block") return { block: true, reason: "Action blocked by your security rules." };
 
+        // Mode non interactif (print/JSON) : ctx.ui est un no-op, impossible de demander.
+        // On applique l'action par défaut : GUARD_DEFAULT_ACTION=allow autorise, sinon blocage (défaut).
+        if (!ctx.hasUI) {
+            if ((process.env.GUARD_DEFAULT_ACTION || "block").toLowerCase() === "allow") return;
+            return { block: true, reason: "Blocked by guard: no rule covers this tool call in non-interactive mode (set GUARD_DEFAULT_ACTION=allow to permit)." };
+        }
+
         const choices = ["Allow Once", "Block Once", "Whitelist (Local)", "Blacklist (Local)"];
         const res = await ctx.ui.select(`Security: ${toolName} → ${sanitizedActionValue}`, choices, { title: `The agent wants to: ${sanitizedActionValue}` });
 
