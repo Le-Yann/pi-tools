@@ -1,0 +1,22 @@
+{
+  // Autofix example: the --fix flag in the linter command.
+  // Remove it to go back to read-only mode.
+  // Comments (// and /* */) are accepted in the config.
+  "linters": {
+    "py": [["ruff", "check", "--fix", "--output-format=concise", "{file}"]],
+    "js": [["eslint", "--fix", "{file}"]],
+    "mjs": [["eslint", "--fix", "{file}"]],
+    "cjs": [["eslint", "--fix", "{file}"]],
+    "ts": [["eslint", "--fix", "{file}"]],
+    "tsx": [["eslint", "--fix", "{file}"]]
+    // "css": [["stylelint", "{file}"]]  // uncomment to lint CSS
+  }
+  // "Requires project config" guard: for each binary listed here, the linter
+  // only runs if a matching config file is found by walking up the directories
+  // from the written file; otherwise skip + 1 warning per session.
+  // false or [] removes the guard for a binary (the linter then runs as-is).
+  // Shipped default: eslint → ["eslint.config.*"] (eslint 9+ requires the flat config).
+  // "requiresConfig": {
+  //   "stylelint": ["stylelint.config.*", ".stylelintrc*"]
+  // }
+}
