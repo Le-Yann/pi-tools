@@ -1,0 +1,15 @@
+{
+  "name": "@yann-perrin/quality-check",
+  "version": "0.1.0",
+  "description": "Automatic linter after edit/write, configurable, with graceful degradation",
+  "license": "MIT",
+  "author": "Yann Perrin",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/Le-Yann/pi-tools.git",
+    "directory": "extensions/quality-check"
+  },
+  "keywords": ["pi-package"],
+  "pi": { "extensions": ["./quality-check.ts"] },
+  "peerDependencies": { "@earendil-works/pi-coding-agent": "*" }
+}
